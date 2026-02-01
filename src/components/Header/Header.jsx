@@ -4,10 +4,17 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Header Component
+ * Displays the navigation bar with logo and navigation links.
+ * Dynamically renders links based on the user's authentication status.
+ */
 function Header() {
+  // Retrieve auth status from Redux store
   const authStatus = useSelector((state) => state.auth.status);
   const navigate = useNavigate();
 
+  // Navigation items configuration
   const navItems = [
     {
       name: "Home",
@@ -17,22 +24,22 @@ function Header() {
     {
       name: "Login",
       slug: "/login",
-      active: !authStatus,
+      active: !authStatus, // Show only when NOT logged in
     },
     {
       name: "Signup",
       slug: "/signup",
-      active: !authStatus,
+      active: !authStatus, // Show only when NOT logged in
     },
     {
       name: "All Posts",
       slug: "/all-posts",
-      active: authStatus,
+      active: authStatus, // Show only when logged in
     },
     {
       name: "Add Post",
       slug: "/add-post",
-      active: authStatus,
+      active: authStatus, // Show only when logged in
     },
   ];
 
@@ -40,11 +47,14 @@ function Header() {
     <header className="py-3 shadow bg-gray-500">
       <Container>
         <nav className="flex">
+          {/* Logo Section */}
           <div className="mr-4">
             <Link to="/">
               <Logo width="70px" />
             </Link>
           </div>
+          
+          {/* Navigation Links */}
           <ul className="flex ml-auto">
             {navItems.map((item) =>
               item.active ? (
@@ -58,6 +68,8 @@ function Header() {
                 </li>
               ) : null,
             )}
+            
+            {/* Show Logout Button if authenticated */}
             {authStatus && (
               <li>
                 <LogoutBtn />
