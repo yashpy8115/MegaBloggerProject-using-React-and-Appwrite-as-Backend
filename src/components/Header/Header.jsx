@@ -10,8 +10,8 @@ import { useNavigate } from "react-router-dom";
  * Dynamically renders links based on the user's authentication status.
  */
 function Header() {
-  // Retrieve auth status from Redux store
-  const authStatus = useSelector((state) => state.auth.status);
+  // Retrieve auth status from Redux store with safe fallback
+  const authStatus = useSelector((state) => state.auth?.status ?? false);
   const navigate = useNavigate();
 
   // Navigation items configuration

@@ -1,15 +1,20 @@
 import React from 'react'
+import reactLogo from '../assets/react.svg'
 
 /**
  * Logo Component
- * Displays the application logo.
+ * Displays the application logo (React logo from assets).
  * 
- * @param {string} width - Optional width for the logo container. Default is '100px'.
+ * @param {string} width - Optional width for the logo. Default is '100px'.
  */
-function Logo({width ='100px'}) {
-  // Currently renders a simple text placeholder for the logo
+function Logo({width = '100px'}) {
   return (
-    <div>Logo</div>
+    <img 
+      src={reactLogo} 
+      alt="Logo" 
+      style={{ width }} 
+      className="hover:opacity-80 transition-opacity"
+    />
   )
 }
 

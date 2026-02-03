@@ -51,12 +51,10 @@ export class AuthService {
     try {
       return await this.account.get();
     } catch (error) {
-      // It's okay if this fails (user is not logged in), just return null
-      // This prevents the entire app from crashing on a 401 error
-      console.log(
-        "Appwrite service :: getCurrentUser :: User is not logged in",
-        error,
-      );
+      // This is expected if no user is logged in - a 401 is normal for guests
+      // We just return null below instead of crashing
+      // Only log in development if needed for debugging
+      // console.log("Appwrite :: getCurrentUser :: No active session");
     }
     return null;
   };

@@ -4,12 +4,26 @@ import appwriteService from "../appwrite/config";
 
 function AllPosts() {
   const [posts, setPosts] = useState([]);
-  useEffect(() => {}, []);
-  appwriteService.getPosts([]).then((posts) => {
-    if (posts) {
-      setPosts(posts.documents);
-    }
-  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Fetch all posts (passage of [] bypasses the default "status=active" query)
+    appwriteService.getPosts([]).then((posts) => {
+      if (posts) {
+        setPosts(posts.documents);
+      }
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="w-full py-8 text-center">
+        <h1 className="text-2xl font-bold text-gray-600">Loading posts...</h1>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full py-8">
       <Container>

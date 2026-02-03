@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Outlet } from "react-router-dom";
 import "./App.css";
 import { useDispatch } from "react-redux";
 import authService from "./appwrite/auth";
@@ -15,7 +16,8 @@ function App() {
       .getCurrentUser()
       .then((userData) => {
         if (userData) {
-          dispatch(login({ userData }));
+          // Pass userData directly (not wrapped in an object)
+          dispatch(login(userData));
         } else {
           dispatch(logout());
         }
@@ -29,7 +31,7 @@ function App() {
       <div className="w-full block">
         <Header/>
         <main>
-          {/* Todo:<Outlet/> */}
+          <Outlet />
         </main>
         <Footer/>
       </div>

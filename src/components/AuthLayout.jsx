@@ -15,8 +15,8 @@ import { useNavigate } from "react-router-dom";
 export default function Protected({ children, authentication = true }) {
   const navigate = useNavigate();
   const [loader, setLoader] = useState(true);
-  // Get current auth status from Redux store
-  const authStatus = useSelector((state) => state.auth.status);
+  // Get current auth status from Redux store (with safe fallback)
+  const authStatus = useSelector((state) => state.auth?.status ?? false);
 
   useEffect(() => {
     // Determine if redirection is needed

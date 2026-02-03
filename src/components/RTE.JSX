@@ -1,9 +1,10 @@
 import React from "react";
 import { Editor } from "@tinymce/tinymce-react";
 import { Controller } from "react-hook-form";
+import conf from "../conf/conf";
 
 /**
- * RTE (Real-Time Editor) Component
+ * RTE (Rich Text Editor) Component
  * 
  * This component wraps the TinyMCE editor and integrates it with react-hook-form
  * using the Controller component. It allows for a rich text editing experience
@@ -32,9 +33,9 @@ export default function RTE({ name, control, label, defaultValue = "" }) {
         render={({ field: { onChange } }) => (
           // The TinyMCE Editor component
           <Editor
+            apiKey={conf.tinyMCEApiKey}  // Use API key from environment
             initialValue={defaultValue}
             init={{
-              initialValue: defaultValue,
               height: 500,
               menubar: true, // Show the menu bar
               // List of plugins to be loaded
@@ -44,7 +45,6 @@ export default function RTE({ name, control, label, defaultValue = "" }) {
                 "autolink",
                 "lists",
                 "link",
-                "image",
                 "charmap",
                 "preview",
                 "anchor",
@@ -55,14 +55,12 @@ export default function RTE({ name, control, label, defaultValue = "" }) {
                 "insertdatetime",
                 "media",
                 "table",
-                "code",
                 "help",
                 "wordcount",
-                "anchor",
               ],
               // Toolbar configuration
               toolbar:
-                "undo redo | blocks | image | bold italic forecolor | alignleft aligncenter bold italic forecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent |removeformat | help",
+                "undo redo | blocks | image | bold italic forecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | help",
               content_style:
                 "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }",
             }}

@@ -8,7 +8,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import Protected from './components/AuthLayout.jsx'
 import Login from './components/Login.jsx'
-import Signup from './components/Signup.jsx'
+import Signup from './pages/Signup.jsx'
 import AllPosts from './pages/AllPosts.jsx'
 import EditPost from './pages/EditPost.jsx'
 import Post from './pages/Post.jsx'
@@ -39,15 +39,15 @@ const router = createBrowserRouter([
       {
         path: "/all-posts",
         element: (
-          <Protected authentication={""}>
+          <Protected authentication={true}>
             <AllPosts />
           </Protected>
         ),
       },
       {
-        path:"/add-posts",
+        path:"/add-post",
         element:(
-          <Protected authentication={""}>
+          <Protected authentication={true}>
             <AddPost/>
           </Protected>
         )
@@ -55,7 +55,7 @@ const router = createBrowserRouter([
       {
         path:"/edit-post/:slug",
         element:(
-          <Protected authentication = {""}>
+          <Protected authentication={true}>
             <EditPost/>
           </Protected>
         )

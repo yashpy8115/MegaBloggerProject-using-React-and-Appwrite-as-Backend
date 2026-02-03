@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Input, RTE, Select } from "../index";
 import appwriteService from "../../appwrite/config";
@@ -9,6 +9,9 @@ import { useSelector } from "react-redux";
 // This component handles the creation and updating of posts.
 // It uses react-hook-form for form management and Appwrite for backend services.
 export default function PostForm({ post }) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  
   // Initialize the form with default values.
   // If a 'post' prop is provided, we populate the form with its data (for editing).
   // Otherwise, we set default empty values (for creating a new post).
@@ -23,19 +26,25 @@ export default function PostForm({ post }) {
     });
 
   const navigate = useNavigate();
-  // Get the current user's data from the Redux store
-  const userData = useSelector((state) => state.auth.userData);
+  // Get the current user's data from the Redux store (with safe fallback)
+  const userData = useSelector((state) => state.auth?.userData);
 
   // submit function
   // Handles form submission for both creating and updating posts.
   const submit = async (data) => {
+    setLoading(true);
+    setError("");
+    
     try {
+      console.log("PostForm :: submit :: Starting submission", data);
+      console.log("PostForm :: submit :: User data", userData);
+      
       if (post) {
         // --- UPDATE EXISTING POST ---
         
         // 1. Check if a new image was uploaded.
         // If 'data.image' exists and has a file, upload it to Appwrite storage.
-        const file = data.image[0]
+        const file = data.image?.[0]
           ? await appwriteService.uploadFile(data.image[0])
           : null;
 
@@ -48,11 +57,12 @@ export default function PostForm({ post }) {
         // We update the post with the new data and the new image ID (if a new image was uploaded).
         const dbPost = await appwriteService.updatePost(post.$id, {
           ...data,
-          featuredImage: file ? file.$id : undefined,
+          featuredImage: file ? file.$id : post.featuredImage,
         });
 
         // 4. Redirect the user to the updated post's page.
         if (dbPost) {
+          console.log("PostForm :: submit :: Post updated successfully", dbPost);
           navigate(`/post/${dbPost.$id}`);
         }
       } else {
@@ -61,31 +71,44 @@ export default function PostForm({ post }) {
         // 1. Check if the image array exists and has a file at index 0 (required for new posts)
         if (data.image && data.image[0]) {
           // Upload the file to Appwrite storage
+          console.log("PostForm :: submit :: Uploading file...");
           const file = await appwriteService.uploadFile(data.image[0]);
 
           if (file) {
             const fileId = file.$id;
-            data.featuredImage = fileId;
+            console.log("PostForm :: submit :: File uploaded", fileId);
 
             // 2. Create the post document in the database
             // Include the userId from the Redux store to associate the post with the user.
             const dbPost = await appwriteService.createPost({
-              ...data,
-              userId: userData?.$id || "guest",
+              title: data.title,
+              slug: data.slug,
+              content: data.content,
+              featuredImage: fileId,
+              status: data.status,
+              userId: userData?.$id,
             });
 
             // 3. Redirect to the new post view upon success
             if (dbPost) {
+              console.log("PostForm :: submit :: Post created successfully", dbPost);
               navigate(`/post/${dbPost.$id}`);
+            } else {
+              setError("Failed to create post. Please try again.");
             }
+          } else {
+            setError("Failed to upload image. Please try again.");
           }
         } else {
-          // Handle the case where no image was provided (though validiation usually catches this)
-          console.log("No image file provided.");
+          // Handle the case where no image was provided
+          setError("Please select an image for your post.");
         }
       }
     } catch (error) {
       console.error("PostForm :: submit :: error", error);
+      setError(error.message || "An error occurred while submitting the post.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -176,12 +199,21 @@ export default function PostForm({ post }) {
           className="mb-4"
           {...register("status", { required: true })}
         />
+        
+        {/* Error message display */}
+        {error && (
+          <p className="text-red-500 text-sm mb-4 p-2 bg-red-100 rounded">
+            {error}
+          </p>
+        )}
+        
         <Button
           type="submit"
-          bgColor={post ? "bg-green-500" : undefined}
+          bgColor={post ? "bg-green-500" : "bg-blue-600"}
           className="w-full"
+          disabled={loading}
         >
-          {post ? "Update" : "Submit"}
+          {loading ? "Submitting..." : (post ? "Update" : "Submit")}
         </Button>
       </div>
     </form>
